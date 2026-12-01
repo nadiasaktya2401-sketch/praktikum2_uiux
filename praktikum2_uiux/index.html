@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Ruang Niaga - Marketplace</title>
+</head>
+<body>
+  <header>
+    <h1>Ruang Niaga</h1>
+    <p>Marketplace sederhana untuk kebutuhan sehari-hari.</p>
+    <nav>
+      <a href="#produk">Produk</a> |
+      <a href="#keranjang">Keranjang</a>
+    </nav>
+  </header>
+
+  <main>
+    <section id="produk">
+      <h2>Daftar Produk</h2>
+      <ul id="daftar-produk"></ul>
+    </section>
+
+    <section id="keranjang">
+      <h2>Keranjang Belanja</h2>
+      <ul id="daftar-keranjang">
+        <li>Keranjang masih kosong.</li>
+      </ul>
+      <p>Total: <strong id="total">Rp0</strong></p>
+      <button id="checkout" type="button">Buat Pesanan</button>
+    </section>
+  </main>
+
+  <footer>
+    <p>Ruang Niaga</p>
+  </footer>
+
+  <script>
+    const produk = [
+      { id: 1, nama: "Botol Minum", harga: 89000 },
+      { id: 2, nama: "Tas Kanvas", harga: 125000 },
+      { id: 3, nama: "Lampu Meja", harga: 215000 },
+      { id: 4, nama: "Jurnal Harian", harga: 58000 }
+    ];
+    const keranjang = [];
+    const formatRupiah = nilai =>
+      new Intl.NumberFormat("id-ID", {
+        style: "currency",
+        currency: "IDR",
+        maximumFractionDigits: 0
+      }).format(nilai);
+
+    function tampilkanProduk() {
+      const daftar = document.getElementById("daftar-produk");
+      produk.forEach(item => {
+        const baris = document.createElement("li");
+        const nama = document.createElement("h3");
+        const harga = document.createElement("p");
+        const tombol = document.createElement("button");
+
+        nama.textContent = item.nama;
+        harga.textContent = formatRupiah(item.harga);
+        tombol.textContent = "Tambah ke Keranjang";
+        tombol.type = "button";
+        tombol.addEventListener("click", () => {
+          keranjang.push(item);
+          tampilkanKeranjang();
+        });
+
+        baris.append(nama, harga, tombol);
+        daftar.appendChild(baris);
+      });
+    }
+
+    function tampilkanKeranjang() {
+      const daftar = document.getElementById("daftar-keranjang");
+      const total = keranjang.reduce((jumlah, item) => jumlah + item.harga, 0);
+      daftar.replaceChildren();
+
+      if (keranjang.length === 0) {
+        const kosong = document.createElement("li");
+        kosong.textContent = "Keranjang masih kosong.";
+        daftar.appendChild(kosong);
+      } else {
+        keranjang.forEach(item => {
+          const baris = document.createElement("li");
+          baris.textContent = `${item.nama} - ${formatRupiah(item.harga)}`;
+          daftar.appendChild(baris);
+        });
+      }
+
+      document.getElementById("total").textContent = formatRupiah(total);
+    }
+
+    document.getElementById("checkout").addEventListener("click", () => {
+      if (keranjang.length === 0) {
+        alert("Keranjang masih kosong.");
+        return;
+      }
+
+      alert(`Pesanan berhasil dibuat. Total: ${formatRupiah(
+        keranjang.reduce((jumlah, item) => jumlah + item.harga, 0)
+      )}`);
+      keranjang.length = 0;
+      tampilkanKeranjang();
+    });
+
+    tampilkanProduk();
+  </script>
+</body>
+</html>
